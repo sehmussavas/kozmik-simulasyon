@@ -1,0 +1,150 @@
+<!-- Kozmik Zihin – İnteraktif DNA Simülasyonu | Tek parça HTML+CSS+JS | Önek: kz-dna- -->
+<div id="kz-dna-root" class="kz-dna-container">
+<style>
+#kz-dna-root{--n:#101827;--n2:#162338;--b:#3B82F6;--t:#14B8A6;--bg:#F4F7FB;--tx:#182230;--tx2:#64748B;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tx);background:var(--bg);border-radius:14px;overflow:hidden;max-width:960px;margin:0 auto;line-height:1.55;box-sizing:border-box}
+#kz-dna-root *{box-sizing:border-box}
+#kz-dna-root .kz-dna-head{background:linear-gradient(135deg,var(--n),var(--n2));color:#fff;padding:22px 18px}
+#kz-dna-root .kz-dna-head h2{margin:0 0 6px;font-size:1.5rem;color:#fff;border:0;padding:0}
+#kz-dna-root .kz-dna-head p{margin:0;color:#cbd5e1;font-size:.95rem}
+#kz-dna-root .kz-dna-nav{display:flex;gap:6px;overflow-x:auto;padding:10px;background:#fff;border-bottom:1px solid #e2e8f0}
+#kz-dna-root .kz-dna-tab{flex:0 0 auto;border:1px solid #cbd5e1;background:#fff;color:var(--tx);padding:8px 13px;border-radius:999px;cursor:pointer;font-size:.9rem}
+#kz-dna-root .kz-dna-tab[aria-selected=true]{background:var(--b);border-color:var(--b);color:#fff}
+#kz-dna-root .kz-dna-panel{padding:16px}
+#kz-dna-root .kz-dna-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:0 0 14px}
+#kz-dna-root h3{margin:0 0 8px;font-size:1.1rem;color:var(--n)}
+#kz-dna-root .kz-dna-button{border:0;background:var(--b);color:#fff;padding:9px 15px;border-radius:8px;cursor:pointer;font-size:.92rem;margin:3px 3px 3px 0}
+#kz-dna-root .kz-dna-button.kz-dna-alt{background:#fff;color:var(--tx);border:1px solid #cbd5e1}
+#kz-dna-root .kz-dna-button.kz-dna-on{background:var(--t);color:#fff;border-color:var(--t)}
+#kz-dna-root button:focus-visible,#kz-dna-root input:focus-visible,#kz-dna-root select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#kz-dna-root .kz-dna-base{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:#fff;font-weight:700;border:0;cursor:pointer;margin:2px;font-size:1rem}
+#kz-dna-root .kz-dna-base.kz-dna-s{width:30px;height:30px;font-size:.85rem;cursor:default}
+#kz-dna-root .kz-dna-A{background:#16a34a}#kz-dna-root .kz-dna-T{background:#dc2626}#kz-dna-root .kz-dna-G{background:#2563eb}#kz-dna-root .kz-dna-C{background:#d97706}
+#kz-dna-root .kz-dna-gap{background:#e2e8f0;color:var(--tx2)}
+#kz-dna-root svg{width:100%;height:auto;display:block;background:#0f172a;border-radius:10px}
+#kz-dna-root .kz-dna-info{background:#eef4ff;border-left:4px solid var(--b);padding:10px 12px;border-radius:8px;margin-top:10px}
+#kz-dna-root .kz-dna-ok{color:#047857}#kz-dna-root .kz-dna-no{color:#b45309}
+#kz-dna-root .kz-dna-note{font-size:.82rem;color:var(--tx2)}
+#kz-dna-root input,#kz-dna-root select{padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:.95rem;max-width:100%}
+#kz-dna-root .kz-dna-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+#kz-dna-root .kz-dna-bar{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+#kz-dna-root .kz-dna-bar i{display:block;height:100%;background:var(--t)}
+#kz-dna-root details summary{cursor:pointer;color:var(--b);font-weight:600}
+#kz-dna-root ol.kz-dna-steps li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){#kz-dna-root *{transition:none!important;animation:none!important}}
+</style>
+<div class="kz-dna-head"><h2>DNA Laboratuvarı</h2><p>Yapı, eşlenme, hasar ve onarım. Gerçek hücre mekanizmalarının eğitim amaçlı, sadeleştirilmiş bir modelidir; gerçek laboratuvar deneyi yerine geçmez.</p></div>
+<div class="kz-dna-nav" role="tablist" id="kz-dna-nav"></div>
+<div class="kz-dna-panel" id="kz-dna-view" aria-live="polite"></div>
+<script>
+(function(){
+var root=document.getElementById('kz-dna-root'),view=root.querySelector('#kz-dna-view'),nav=root.querySelector('#kz-dna-nav');
+var COMP={A:'T',T:'A',G:'C',C:'G'},timer=null;
+var TABS=[['yapi','Yapı'],['esle','Eşlenme'],['yonet','Kendin eşle'],['lab','Hasar ve onarım'],['mut','Mutasyon'],['enz','Enzimler'],['test','Test']];
+function B(b,cls){return '<span class="kz-dna-base kz-dna-s kz-dna-'+b+' '+(cls||'')+'" title="'+b+'">'+b+'</span>'}
+function rnd(n){var s='';for(var i=0;i<n;i++)s+='ATGC'[Math.floor(Math.random()*4)];return s}
+function stopT(){if(timer){clearInterval(timer);timer=null}}
+function go(id){stopT();nav.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.id===id)});({yapi:yapi,esle:esle,yonet:yonet,lab:lab,mut:mut,enz:enz,test:test})[id]()}
+nav.innerHTML=TABS.map(function(t){return '<button class="kz-dna-tab" role="tab" data-id="'+t[0]+'">'+t[1]+'</button>'}).join('');
+nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.id)});
+
+/* ---------- 1. YAPI ---------- */
+var YI={p:['Fosfat grubu','Şeker-fosfat omurgasını oluşturur; komşu nükleotitleri fosfodiester bağıyla bağlar.','Zincirin dış kısmında, şekerler arasında.','Omurga DNA\'ya sağlamlık verir. Fosfat grupları nedeniyle DNA negatif yüklüdür.'],
+s:['Deoksiriboz şekeri','5 karbonlu şekerdir; fosfat ve azotlu bazı birbirine bağlar.','Omurgada, fosfatın ve bazın arasında.','RNA\'daki şeker riboz\'dur; deoksiribozda bir oksijen eksiktir.'],
+b:['Azotlu baz','Genetik bilgiyi taşıyan kısımdır (A, T, G, C).','Zincirin iç kısmında; karşı zincirin bazıyla eşleşir.','A–T ve G–C eşleşmesi kalıtsal bilginin doğru kopyalanmasını sağlar.'],
+h:['Hidrojen bağı','Karşılıklı bazları birbirine zayıf bağlarla tutar.','Baz çiftlerinin arasında: A–T arasında 2, G–C arasında 3 bağ.','Bağlar zayıf olduğu için helikaz zincirleri kolayca ayırabilir.']};
+var ph=0,seq1='ATGCCGTAGCTAAGC';
+function helix(){var o='';for(var i=0;i<30;i++){var x=20+i*19,a=ph+i*.45,y1=110+68*Math.sin(a),y2=110-68*Math.sin(a),z=Math.cos(a),r=7+2*z,bs=seq1[i%seq1.length],cb=COMP[bs];
+o+='<g data-k="b"><line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="#94a3b8" stroke-width="2" data-k="h"/><circle cx="'+x+'" cy="'+(y1+(y2-y1)*.28)+'" r="'+(r*.9)+'" fill="'+col(bs)+'"/><circle cx="'+x+'" cy="'+(y1+(y2-y1)*.72)+'" r="'+(r*.9)+'" fill="'+col(cb)+'"/></g><circle data-k="p" cx="'+x+'" cy="'+y1+'" r="'+r+'" fill="#f59e0b"/><circle data-k="p" cx="'+x+'" cy="'+y2+'" r="'+r+'" fill="#a78bfa"/>';
+if(i%2==0)o+='<circle data-k="s" cx="'+(x+9)+'" cy="'+(110+68*Math.sin(a+.2))+'" r="3.5" fill="#fbcfe8"/>'}
+return '<svg viewBox="0 0 600 220" role="img" aria-label="DNA çift sarmalı modeli">'+o+'</svg>'}
+function col(b){return {A:'#16a34a',T:'#dc2626',G:'#2563eb',C:'#d97706'}[b]}
+function yapi(){view.innerHTML='<div class="kz-dna-card"><h3>DNA\'nın yapısını keşfet</h3><p>Sarmalın bir bölgesine dokun: turuncu ve mor noktalar fosfat omurgası, soluk noktalar şeker, renkli daireler bazlar, aradaki çizgiler hidrojen bağlarıdır. İki zincir antiparalel yönelmiştir (5\'→3\' ve 3\'→5\').</p><div id="kz-dna-hx">'+helix()+'</div><div class="kz-dna-info" id="kz-dna-yi">Bir bölgeye dokun.</div><button class="kz-dna-button kz-dna-alt" id="kz-dna-rot">Dönmeyi durdur / başlat</button></div>'+
+'<div class="kz-dna-card"><h3>Nükleotit: DNA\'nın yapı birimi</h3><p>Bir nükleotit fosfat grubu, deoksiriboz şekeri ve azotlu bazdan oluşur.</p><button class="kz-dna-button kz-dna-alt" data-p="p">Fosfat</button><button class="kz-dna-button kz-dna-alt" data-p="s">Deoksiriboz</button><button class="kz-dna-button kz-dna-alt" data-p="b">Azotlu baz</button><button class="kz-dna-button kz-dna-alt" data-p="h">H bağı</button><p class="kz-dna-note">Baz renkleri her yerde aynıdır: '+B('A')+B('T')+B('G')+B('C')+' (harf etiketleri renk körlüğü için de görünür).</p></div>';
+function show(k){var d=YI[k];root.querySelector('#kz-dna-yi').innerHTML='<b>'+d[0]+'</b><br>Görevi: '+d[1]+'<br>Konumu: '+d[2]+'<br>'+d[3]}
+var run=true;view.onclick=function(e){var t=e.target.closest('[data-k],[data-p]');if(t)show(t.dataset.k||t.dataset.p);if(e.target.id==='kz-dna-rot')run=!run};
+timer=setInterval(function(){if(!run)return;ph+=.06;var h=root.querySelector('#kz-dna-hx');if(h)h.innerHTML=helix()},60)}
+
+/* ---------- 2. EŞLENME ---------- */
+var RS=[['Eşlenme öncesi','DNA çift sarmal hâlindedir; A–T ve G–C bazları hidrojen bağlarıyla eşleşmiştir.','Eşlenme, hücre bölünmeden önce genetik bilginin kopyalanmasını sağlar. Başlangıç noktası "ori" bölgesidir.'],
+['Helikaz DNA\'yı açar','Helikaz hidrojen bağlarını kırarak iki zinciri ayırır ve replikasyon çatalını oluşturur. Topoizomeraz ilerideki gerilimi azaltır.','Helikaz yeni zincir yapmaz; yalnızca zincirleri ayırır. Topoizomeraz, sarmalın önündeki aşırı sarılmayı gidermeye katkı sağlar.'],
+['Kalıp zincirler','Ayrılan her zincir kalıp olur. SSB proteinleri tek zincirlerin yeniden eşleşmesini önler.','Kalıp zincirler yeni zincirdeki baz sırasını belirler.'],
+['DNA polimeraz','Primaz kısa RNA primerleri yapar. DNA polimeraz kalıba uygun nükleotitleri (A–T, G–C) ekleyerek yeni zinciri yalnızca 5\'→3\' yönünde uzatır. Öncü zincir sürekli sentezlenir.','DNA polimeraz sentezi başlatamaz; 3\' ucu serbest bir primere ihtiyaç duyar. Bu yüzden primaz gerekir.'],
+['Artçı zincir ve Okazaki','Artçı zincir, çatalın ilerleme yönünün tersine sentezlendiği için Okazaki parçaları hâlinde yapılır. DNA ligaz parçaları birleştirir.','Her Okazaki parçası için ayrı bir primer gerekir. Primerler daha sonra DNA ile değiştirilir ve ligaz boşlukları kapatır.'],
+['Eşlenme tamamlandı','DNA eşlenmesi tamamlandı. Oluşan iki DNA molekülünün her biri bir eski zincir ve bir yeni zincir içerir. Buna yarı korunumlu eşlenme denir.','Meselson–Stahl deneyi bu modeli destekleyen kanıtlar sunmuştur.']];
+var st=0,tt=1,play=false,sp=1,det=false,RSEQ='ATGCCGTA';
+function rep(){var N=8,x0=70,dx=58,t=tt,f=st==0?0:st==1?t*N:N,sh=st==5?t*38:0,o='';
+function yT(i){var g=Math.min(1,Math.max(0,f-i))*100;return 148-15-g/2-sh}
+function yB(i){var g=Math.min(1,Math.max(0,f-i))*100;return 148+15+g/2+sh}
+function cell(x,y,b,old,lbl){return '<circle cx="'+x+'" cy="'+y+'" r="16" fill="'+col(b)+'" stroke="'+(old?'#e2e8f0':'#5eead4')+'" stroke-width="'+(old?3:2)+'" '+(old?'':'stroke-dasharray="4 3"')+'/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">'+b+'</text>'}
+function tag(x,y,w,txt,c){return '<rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="22" rx="6" fill="'+c+'"/><text x="'+x+'" y="'+(y+15)+'" text-anchor="middle" font-size="11" fill="#fff">'+txt+'</text>'}
+var topS=RSEQ,botS=''.split.call(RSEQ,'').map(function(b){return COMP[b]}).join('');
+for(var i=0;i<N;i++){var x=x0+i*dx,a=yT(i),b=yB(i);
+if(f-i<=.05&&st<3)o+='<line x1="'+x+'" y1="'+(a+16)+'" x2="'+x+'" y2="'+(b-16)+'" stroke="#94a3b8" stroke-width="3"/>';
+o+=cell(x,a,topS[i],1)+cell(x,b,botS[i],1)}
+/* yeni zincirler */
+var nb=st==3?Math.ceil(t*N):st>=4?N:0;
+for(i=0;i<nb;i++){x=x0+i*dx;o+=cell(x,yB(i)-36,COMP[botS[i]],0)}
+var nt=0,order=[];[[0,1,2],[3,4,5],[6,7]].forEach(function(fr,k){fr.slice().reverse().forEach(function(j){order.push([j,k])})});
+var cnt=st==4?Math.ceil(t*N):st>=5?N:0;
+for(i=0;i<cnt;i++){var j=order[i][0];x=x0+j*dx;o+=cell(x,yT(j)+36,COMP[topS[j]],0)}
+if(st==4&&t>.85||st==5)o+=tag(x0+2.5*dx,yT(0)+62,90,'DNA ligaz','#0d9488');
+/* enzimler */
+var fx=x0+Math.min(f,N-.2)*dx;
+if(st==1)o+=tag(fx+20,20,90,'Helikaz','#dc2626')+tag(fx+70,250,110,'Topoizomeraz','#7c3aed');
+if(st==2)o+=tag(150,20,170,'SSB proteinleri (stabilize)','#64748b');
+if(st==3)o+=tag(x0+(nb-1)*dx,Math.max(10,yB(0)-86),120,'DNA polimeraz','#2563eb')+tag(80,250,100,'Primaz (RNA primer)','#a16207');
+if(st==4)o+=tag(150,20,190,'Artçı zincir: Okazaki parçaları','#64748b')+tag(380,250,170,'Öncü zincir: sürekli','#2563eb');
+o+='<text x="12" y="'+(yT(0)+5)+'" fill="#94a3b8" font-size="11">5\'</text><text x="'+(x0+N*dx-18)+'" y="'+(yT(0)+5)+'" fill="#94a3b8" font-size="11">3\'</text><text x="12" y="'+(yB(0)+5)+'" fill="#94a3b8" font-size="11">3\'</text><text x="'+(x0+N*dx-18)+'" y="'+(yB(0)+5)+'" fill="#94a3b8" font-size="11">5\'</text>';
+if(st==5)o+='<text x="520" y="'+(yT(0)+60)+'" fill="#5eead4" font-size="11">kesikli = yeni</text><text x="520" y="'+(yT(0)+2)+'" fill="#e2e8f0" font-size="11">düz = eski</text>';
+return '<svg viewBox="0 0 600 300" role="img" aria-label="DNA eşlenme animasyonu, aşama '+(st+1)+'">'+o+'</svg>'}
+function drawRep(){var s=root.querySelector('#kz-dna-rs');if(!s)return;s.innerHTML=rep();
+root.querySelector('#kz-dna-ri').innerHTML='<b>Aşama '+(st+1)+'/6: '+RS[st][0]+'</b><br>'+RS[st][1]+(det?'<br><br><i>Ayrıntı:</i> '+RS[st][2]:'')+'<br><span class="kz-dna-note">Sonraki: '+(RS[st+1]?RS[st+1][0]:'Başa dön ve tekrar izle')+'</span>';
+root.querySelector('#kz-dna-pb').textContent=play?'Duraklat':(st>0||tt<1?'Devam et':'Başlat')}
+function esle(){view.innerHTML='<div class="kz-dna-card"><h3>DNA eşlenmesi</h3><div id="kz-dna-rs"></div><div class="kz-dna-info" id="kz-dna-ri"></div><p><button class="kz-dna-button" id="kz-dna-pb">Başlat</button><button class="kz-dna-button kz-dna-alt" data-a="prev">Önceki</button><button class="kz-dna-button kz-dna-alt" data-a="next">Sonraki</button><button class="kz-dna-button kz-dna-alt" data-a="reset">Sıfırla</button> Hız: <select id="kz-dna-sp"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select>x <button class="kz-dna-button kz-dna-alt" data-a="det">Ayrıntılı bilgi aç/kapat</button></p><p class="kz-dna-note">Model; çatal yukarıdan aşağıya soldan sağa ilerler. Yeni zincir her zaman 5\'→3\' yönünde uzar.</p></div>';
+st=0;tt=1;play=false;drawRep();
+view.onclick=function(e){var a=e.target.dataset.a,id=e.target.id;
+if(id==='kz-dna-pb'){if(!play&&st==5&&tt>=1){st=0;tt=0}else if(!play&&st==0&&tt>=1)tt=0;play=!play}
+if(a==='next'&&st<5){st++;tt=play?0:1}if(a==='prev'&&st>0){st--;tt=play?0:1}
+if(a==='reset'){st=0;tt=1;play=false}if(a==='det')det=!det;drawRep()};
+view.onchange=function(e){if(e.target.id==='kz-dna-sp')sp=parseFloat(e.target.value)};
+timer=setInterval(function(){if(!play)return;tt+=sp*50/3000;if(tt>=1){if(st<5){st++;tt=0}else{tt=1;play=false}}drawRep()},50)}
+
+/* ---------- 3. KENDİN EŞLE ---------- */
+var Y={seq:'ATGCCGTA',pos:0,ok:0,no:0,hint:'',done:false,tm:0};
+function yonet(){Y.pos=0;Y.ok=0;Y.no=0;Y.hint='';Y.done=false;drawY(true)}
+function drawY(first){var s=Y.seq,filled=s.split('').map(function(b,i){return i<Y.pos?B(COMP[b]):'<span class="kz-dna-base kz-dna-s kz-dna-gap">?</span>'}).join('');
+var tot=Y.ok+Y.no;
+view.innerHTML='<div class="kz-dna-card"><h3>Eşlemeyi kendin yönet</h3><p>Kalıp zincire karşı gelen bazı seç. <b>Seviye:</b> <select id="kz-dna-lv"><option value="4-6">Başlangıç (4-6)</option><option value="8-12" '+(Y.lv=='8-12'?'selected':'')+'>Orta (8-12)</option><option value="12-20" '+(Y.lv=='12-20'?'selected':'')+'>İleri (12-20)</option></select> <button class="kz-dna-button kz-dna-alt" id="kz-dna-rn">Rastgele dizi</button></p><p>Kendi dizin (A,T,G,C; en az 4): <input id="kz-dna-in" value="'+s+'" maxlength="20" size="22"> <button class="kz-dna-button kz-dna-alt" id="kz-dna-ap">Uygula</button></p>'+
+'<p><b>Kalıp 3\'</b><br>'+s.split('').map(function(b){return B(b)}).join('')+'<br><b>Yeni 5\'</b><br>'+filled+'</p><div class="kz-dna-bar"><i style="width:'+(Y.pos/s.length*100)+'%"></i></div>'+
+(Y.done?'<div class="kz-dna-info"><b>Tamamlandı.</b> Doğru: '+Y.ok+', yanlış: '+Y.no+', başarı: %'+Math.round(Y.ok/Math.max(1,tot)*100)+'.<br>Özet: A–T arasında 2, G–C arasında 3 hidrojen bağı vardır; kurallar her zaman bu eşleşmeye dayanır.</div>':'<p>'+['A','T','G','C'].map(function(b){return '<button class="kz-dna-base kz-dna-'+b+'" data-b="'+b+'" aria-label="'+b+' seç">'+b+'</button>'}).join('')+'</p>')+
+'<div class="kz-dna-info" id="kz-dna-fb">'+(Y.hint||'Sıradaki baz için karşı bazı seç.')+'</div></div>'}
+view.addEventListener('click',function(e){var t=e.target;
+if(root.querySelector('#kz-dna-in')&&t.dataset.b&&!Y.done){if(COMP[Y.seq[Y.pos]]===t.dataset.b){Y.ok++;Y.pos++;Y.hint='<span class="kz-dna-ok">Doğru eşleşme: '+Y.seq[Y.pos-1]+' ile '+t.dataset.b+' hidrojen bağıyla eşleşir.</span>';if(Y.pos>=Y.seq.length)Y.done=true}else{Y.no++;Y.hint='<span class="kz-dna-no">Bu baz, standart DNA eşleşme kuralına uygun değil. Bir purinin hangi pirimidinle eşleştiğini yeniden düşün.</span>'}drawY()}
+if(t.id==='kz-dna-rn'){var r=(root.querySelector('#kz-dna-lv').value).split('-').map(Number);Y.seq=rnd(r[0]+Math.floor(Math.random()*(r[1]-r[0]+1)));Y.lv=root.querySelector('#kz-dna-lv').value;yonet2()}
+if(t.id==='kz-dna-ap'){var v=root.querySelector('#kz-dna-in').value.toUpperCase().replace(/[^ATGC]/g,'');if(v.length>=4){Y.seq=v.slice(0,20);yonet2()}else root.querySelector('#kz-dna-fb').textContent='Dizi en az 4 baz içermelidir (A, T, G, C).'}});
+function yonet2(){Y.pos=0;Y.ok=0;Y.no=0;Y.hint='';Y.done=false;drawY()}
+
+/* ---------- 4. HASAR VE ONARIM ---------- */
+var DM={uv:['UV hasarı','Komşu timinler arasında kovalent bağ (timin dimeri) oluşur; sarmal bozulur, eşlenme ve gen ifadesi aksayabilir.','ner'],
+mm:['Baz eşleşme hatası','Eşlenme sırasında G karşısına T gibi uygun olmayan baz gelir; düzeltilmezse mutasyon kalıcı olabilir.','mmr'],
+ox:['Oksidatif hasar','Reaktif oksijen türleri bir bazı (ör. guanini) kimyasal olarak değiştirir.','ber'],
+ap:['Baz kaybı (AP bölgesi)','Bir baz kaybolur; omurga durur ama o noktada bilgi yoktur.','ber'],
+sb:['Zincir kırılması','Tek zincir kırığı bir omurgayı, çift zincir kırığı iki omurgayı da keser; çift zincir kırığı en ciddi hasarlardandır.','dsb']};
+var RP={mmr:['Mismatch repair (MMR)',['Sistem yanlış eşleşmeyi tanır','Hatalı yeni zincir bölgesi belirlenip çıkarılır','DNA polimeraz doğru nükleotitleri yerleştirir','DNA ligaz son kesintiyi birleştirir']],
+ber:['Base excision repair (BER)',['DNA glikozilaz hasarlı bazı tanıyıp çıkarır (AP bölgesi)','AP endonükleaz omurgayı işler','DNA polimeraz boşluğu doldurur','DNA ligaz zinciri birleştirir']],
+ner:['Nucleotide excision repair (NER)',['Sarmaldaki bozulma (timin dimeri) algılanır','Hasarlı bölgeyi içeren kısa DNA parçası çıkarılır','DNA polimeraz boşluğu kalıba göre doldurur','DNA ligaz bağlantıyı tamamlar']],
+hr:['Homolog rekombinasyon (HR)',['Kırık uçlar işlenir','Homolog DNA dizisi kalıp olarak kullanılır','Eksik bilgi homolog diziye bakılarak tamamlanır','Zincirler birleştirilir. Genellikle hatasızdır']],
+nhej:['NHEJ',['Kırık uçlar tanınır','Uçlar gerekirse düzeltilir','Uçlar doğrudan birleştirilir. Kalıp gerekmez, birkaç baz kaybolabilir']]};
+var L={d:null,r:null,out:''};
+function lab(){L.d=null;L.r=null;L.out='';drawL()}
+function drawL(){view.innerHTML='<div class="kz-dna-card"><h3>Onarım laboratuvarı</h3><p>1) Hasar oluştur:</p>'+Object.keys(DM).map(function(k){return '<button class="kz-dna-button kz-dna-alt '+(L.d==k?'kz-dna-on':'')+'" data-d="'+k+'">'+DM[k][0]+'</button>'}).join('')+
+(L.d?'<div class="kz-dna-info">'+DM[L.d][1]+'</div><p>2) Onarım mekanizmasını seç:</p>'+Object.keys(RP).map(function(k){return '<button class="kz-dna-button kz-dna-alt '+(L.r==k?'kz-dna-on':'')+'" data-r="'+k+'">'+RP[k][0]+'</button>'}).join('')+'<p><button class="kz-dna-button" data-go="1">Onarımı başlat</button></p>':'')+
+'<div id="kz-dna-lo">'+L.out+'</div><p class="kz-dna-note">Gerçek hücrelerde onarım her zaman başarılı olmaz; kalan hatalar mutasyona dönüşebilir. Bu bir basitleştirilmiş modeldir.</p></div>'}
+function labRun(){var d=L.d,r=L.r,ok=DM[d][2]===r||(d=='sb'&&(r=='hr'||r=='nhej'));
+if(!r)return L.out='<div class="kz-dna-info">Önce bir onarım mekanizması seç.</div>';
+if(!ok){L.out='<div class="kz-dna-info kz-dna-no">Bu mekanizma burada uygun değil. '+RP[r][0]+' farklı bir hasar türüne uyum sağlamıştır. Hasarın hangi yapıyı bozduğunu (baz, bazlar arası bağ, omurga) düşünüp tekrar dene.</div>';return}
+L.out='<div class="kz-dna-info"><b>'+RP[r][0]+'</b><ol class="kz-dna-steps" id="kz-dna-sl"></ol></div><div id="kz-dna-res"></div>';
+L.steps=RP[r][1];L.i=0}
+view.addEventListener('click',function(e){var t=e.target;if(!root.querySelector('#kz-dna-lo'))return;
+if(t.dataset.d){L.d=t.dataset.d;L.r=null;L.out='';drawL()}
+if(t.dataset.r){L.r=t.dataset.r;L.oua
