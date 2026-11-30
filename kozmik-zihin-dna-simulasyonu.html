@@ -147,4 +147,45 @@ L.out='<div class="kz-dna-info"><b>'+RP[r][0]+'</b><ol class="kz-dna-steps" id="
 L.steps=RP[r][1];L.i=0}
 view.addEventListener('click',function(e){var t=e.target;if(!root.querySelector('#kz-dna-lo'))return;
 if(t.dataset.d){L.d=t.dataset.d;L.r=null;L.out='';drawL()}
-if(t.dataset.r){L.r=t.dataset.r;L.oua
+if(t.dataset.r){L.r=t.dataset.r;L.out='';drawL()}
+if(t.dataset.go){L.steps=null;labRun();drawL();if(L.steps){var ol=root.querySelector('#kz-dna-sl'),i=0,iv=setInterval(function(){if(i<L.steps.length){ol.innerHTML+='<li>'+L.steps[i++]+'</li>'}else{clearInterval(iv);var m=L.r=='nhej'?'NHEJ hızlıdır ama hataya açıktır.':L.r=='hr'?'HR, homolog dizi gerektirir.':'Başarılı onarım mutasyon riskini azaltır, ancak sistem %100 kusursuz değildir.';root.querySelector('#kz-dna-res').innerHTML='<div class="kz-dna-info kz-dna-ok"><b>Sonuç:</b> Hasar onarıldı. '+m+'</div>'}},800)}}});
+
+/* ---------- 5. MUTASYON ---------- */
+var MS='ATGGCATTC',MM='ATGGCATTC';
+function mut(){MM=MS;drawM()}
+function drawM(){var d=[];MS.split('').forEach(function(b,i){if(MM[i]!==b)d.push(i+1)});
+view.innerHTML='<div class="kz-dna-card"><h3>Mutasyon oluştur</h3><p>Değiştirmek için bir bazın üstüne dokun (A→T→G→C döngüsü).</p><p><b>Orijinal</b><br>'+MS.split('').map(function(b){return B(b)}).join('')+'<br><b>Değiştirilmiş</b><br>'+MM.split('').map(function(b,i){return '<button class="kz-dna-base kz-dna-'+b+'" data-i="'+i+'" style="'+(b!==MS[i]?'outline:3px solid #f59e0b':'')+'" aria-label="'+(i+1)+'. baz '+b+'">'+b+'</button>'}).join('')+'</p>'+(d.length?'<div class="kz-dna-info">Nokta mutasyonu (baz değişimi): '+d.join(', ')+'. konum. Kodlayan bölgedeyse protein dizisi değişebilir; bazen hiçbir etkisi olmaz (sessiz), bazen işlev bozulur, nadiren yararlı olabilir.</div>':'<div class="kz-dna-info">Henüz değişiklik yok.</div>')+'<p><button class="kz-dna-button kz-dna-alt" data-m="r">Sıfırla</button></p><div class="kz-dna-info"><b>Her mutasyon zararlı mı?</b> Hayır. Etki; mutasyonun yerine, genin işlevine ve biyolojik bağlama göre değişir. Replikasyon hataları onarım sistemlerince çoğunlukla düzeltilir; düzeltilemeyenler kalıcı hâle gelebilir.</div></div>'}
+view.addEventListener('click',function(e){if(!root.querySelector('[data-m]'))return;var t=e.target;if(t.dataset.i!==undefined){var i=+t.dataset.i,o='ATGC',n=o[(o.indexOf(MM[i])+1)%4];MM=MM.slice(0,i)+n+MM.slice(i+1);drawM()}if(t.dataset.m){MM=MS;drawM()}});
+
+/* ---------- 6. ENZİMLER ---------- */
+var EZ=[['Helikaz','Hidrojen bağlarını kırıp zincirleri ayırır.','Replikasyon çatalını açar.','Yeni zincir sentezlemez.'],['DNA polimeraz','Nükleotitleri ekleyip yeni zinciri 5\'→3\' uzatır.','Kalıba uygun bazları seçer.','Primerin 3\' ucuna ekleme yapar; birçok türünde hata denetimi (düzeltme) yeteneği vardır.'],['Primaz','Kısa RNA primerleri sentezler.','Polimerazın başlaması için 3\' ucu sağlar.','Artçı zincirde her Okazaki parçası için ayrı primer gerekir.'],['DNA ligaz','Zincirdeki kesintileri birleştirir.','Okazaki parçalarını bağlar.','Aynı zamanda onarımda son bağlantıyı tamamlar.'],['Topoizomeraz','Sarmal gerilimini azaltır.','Helikazın önündeki aşırı sarılmayı giderir.','DNA\'yı geçici keserek dönmesine izin verir.'],['SSB proteinleri','Tek zincirli DNA\'yı stabilize eder.','Zincirlerin yeniden eşleşmesini önler.','Enzim değil, bağlayıcı proteinlerdir.']];
+function enz(){view.innerHTML='<div class="kz-dna-card"><h3>Eşlenme enzimleri</h3><p class="kz-dna-note">Bu enzimler "Eşlenme" sekmesindeki animasyonda görevlerine uygun aşamalarda görünür.</p><div class="kz-dna-grid">'+EZ.map(function(z){return '<div class="kz-dna-card"><b>'+z[0]+'</b><br>'+z[1]+'<br><span class="kz-dna-note">Rolü: '+z[2]+'</span><details><summary>Daha ayrıntılı</summary>'+z[3]+'</details></div>'}).join('')+'</div></div>'}
+
+/* ---------- 7. TEST ---------- */
+var YD=['Doğru','Yanlış'];
+var Q=[['DNA\'daki hangi baz timinle eşleşir?',['Adenin','Guanin','Sitozin'],0,'A ile T iki hidrojen bağıyla eşleşir.'],
+['Guaninin karşısına hangi baz gelir?',['Timin','Sitozin','Adenin'],1,'G ile C üç hidrojen bağıyla eşleşir.'],
+['Helikazın görevi nedir?',['Yeni zincir yapmak','Zincirleri ayırmak','Okazaki parçalarını birleştirmek'],1,'Helikaz hidrojen bağlarını kırar.'],
+['DNA polimeraz yeni zinciri hangi yönde uzatır?',['3\'→5\'','5\'→3\'','Her iki yönde'],1,'Yeni nükleotitler yalnızca 3\' ucuna eklenir.'],
+['DNA eşlenmesi yarı korunumludur: her yeni molekül bir eski zincir içerir.',YD,0,'Her molekül bir eski ve bir yeni zincirden oluşur.'],
+['Okazaki parçaları hangi zincirde oluşur?',['Öncü zincir','Artçı zincir','Her ikisi'],1,'Artçı zincir kesikli sentezlenir.'],
+['Okazaki parçalarını hangi enzim birleştirir?',['Primaz','Helikaz','DNA ligaz'],2,'DNA ligaz kesintileri kapatır.'],
+['Primaz RNA primeri sentezler.',YD,0,'Polimeraz primerin 3\' ucuna nükleotit ekler.'],
+['Timin dimerleri en çok hangi etkenle oluşur?',['UV ışınları','Ses dalgaları','Sıcak su'],0,'UV, komşu pirimidinler arasında bağ kurar.'],
+['Timin dimerinin onarımı hangi mekanizmayla yapılır?',['Nükleotit çıkarım onarımı','Çift zincir kırığı onarımı','Hiçbiri'],0,'NER hasarlı kısa bölgeyi çıkarıp yeniden doldurur.'],
+['Mismatch repair neyi düzeltir?',['Eşlenme sonrası yanlış baz çiftlerini','Çift zincir kırıklarını','Timin dimerlerini'],0,'MMR yanlış eşleşmeleri tanır.'],
+['Homolog rekombinasyon, homolog DNA dizisinden yararlanabilir.',YD,0,'HR kalıp olarak homolog dizi kullanır; NHEJ kullanmaz.'],
+['Mutasyonlar her zaman zararlıdır.',YD,1,'Bazıları etkisizdir, bazıları zararlı, nadiren yararlıdır.'],
+['Nükleotit hangi bileşenlerden oluşur?',['Fosfat, deoksiriboz, azotlu baz','Amino asit, yağ asidi','Riboz, protein'],0,'Bunlar DNA\'nın yapı birimidir.'],
+['Topoizomeraz ne işe yarar?',['Sarmal gerilimini azaltır','RNA primer yapar','Bazları eşleştirir'],0,'Helikazın önünde oluşan gerilimi azaltır.']];
+var T={i:0,o:[],ok:0,no:0,ans:null};
+function test(){T.o=Q.map(function(_,i){return i}).sort(function(){return Math.random()-.5});T.i=0;T.ok=0;T.no=0;T.ans=null;drawT()}
+function drawT(){if(T.i>=Q.length){view.innerHTML='<div class="kz-dna-card"><h3>Test tamamlandı</h3><p>Puan: '+T.ok*10+'/'+Q.length*10+' | Doğru: '+T.ok+' | Yanlış: '+T.no+' | Başarı: %'+Math.round(T.ok/Q.length*100)+'</p><div class="kz-dna-info">Özet: '+(T.ok/Q.length>.7?'Çok iyi.':'Eşlenme, hasar ve onarım sekmelerini tekrar gözden geçir.')+'</div><button class="kz-dna-button" data-t="re">Tekrar dene</button><p class="kz-dna-note">Sonuçlar hiçbir sunucuya gönderilmez.</p></div>';return}
+var q=Q[T.o[T.i]];view.innerHTML='<div class="kz-dna-card"><p class="kz-dna-note">Soru '+(T.i+1)+'/'+Q.length+'</p><h3>'+q[0]+'</h3>'+q[1].map(function(o,k){return '<button class="kz-dna-button kz-dna-alt" style="display:block;width:100%;text-align:left" data-q="'+k+'" '+(T.ans!==null?'disabled':'')+'>'+o+'</button>'}).join('')+(T.ans!==null?'<div class="kz-dna-info '+(T.ans==q[2]?'kz-dna-ok':'kz-dna-no')+'"><b>'+(T.ans==q[2]?'Doğru.':'Yanlış.')+'</b> '+q[3]+'</div><button class="kz-dna-button" data-t="nx">Sonraki</button>':'')+'</div>'}
+view.addEventListener('click',function(e){var t=e.target;if(!root.querySelector('[data-t],[data-q]'))return;
+if(t.dataset.q!==undefined&&T.ans===null){T.ans=+t.dataset.q;Q[T.o[T.i]][2]==T.ans?T.ok++:T.no++;drawT()}
+if(t.dataset.t==='nx'){T.i++;T.ans=null;drawT()}if(t.dataset.t==='re')test()});
+go('yapi');
+})();
+</script>
+</div>
